@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>👨‍🎓 Панель студента</h2>
+<p>Здравствуйте, {{ current_user.full_name }}!</p>
+<p>🎓 Ваша группа: <strong>{{ group_name }}</strong></p>
+
+<div class="nav-links">
+    <a href="{{ url_for('student_dashboard') }}">🏠 Главная</a>
+</div>
+
+<style>
+    .lab-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-left: 4px solid #667eea;
+        transition: 0.2s;
+    }
+    .lab-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .lab-title {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .lab-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        margin: 12px 0;
+        font-size: 14px;
+        color: #555;
+    }
+    .lab-status {
+        padding: 3px 10px;
+        border-radius: 5px;
+        display: inline-block;
+        font-size: 12px;
+    }
+    .status-success {
+        background: #d4edda;
+        color: #155724;
+    }
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+    .status-failed {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    .feedback-text {
+        background: #e8f4fd;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 12px;
+        font-size: 14px;
+        border-left: 3px solid #3498db;
+    }
+    .checker-info {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #666;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    .button-small {
+        padding: 5px 15px;
+        font-size: 14px;
+    }
+    .stats-bar {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #ecf0f1;
+        border-radius: 10px;
+    }
+    .stat-item {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+    }
+    .stat-value {
+        font-size: 24px;
+        font-weight: bold;
+        color: #667eea;
+    }
+    .search-section {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .search-box {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .search-input {
+        flex: 2;
+        min-width: 250px;
+        padding: 12px 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+    .filter-select {
+        padding: 12px 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        background: white;
+        cursor: pointer;
+        min-width: 180px;
+    }
+    .reset-btn {
+        background: #95a5a6;
+    }
+    .reset-btn:hover {
+        background: #7f8c8d;
+    }
+    .no-results {
+        text-align: center;
+        padding: 50px;
+        color: #7f8c8d;
+        font-size: 18px;
+    }
+    .author-badge {
+        background: #6c5ce7;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 15px;
+        font-size: 11px;
+    }
+</style>
+
+{% if disciplines_by_lab %}
+<div class="search-section">
+    <div class="search-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по названию лабораторной..." onkeyup="filterLabs()">
+        <select id="disciplineFilter" class="filter-select" onchange="filterLabs()">
+            <option value="">📚 Все дисциплины</option>
+            {% for discipline_name in disciplines_by_lab.keys() %}
+            <option value="{{ discipline_name }}">{{ discipline_name }}</option>
+            {% endfor %}
+        </select>
+        <select id="statusFilter" class="filter-select" onchange="filterLabs()">
+            <option value="">📊 Все статусы</option>
+            <option value="submitted">✅ Проверено</option>
+            <option value="pending">⏳ На проверке</option>
+            <option value="not_submitted">❌ Не сдано</option>
+        </select>
+        <button class="button reset-btn" onclick="resetFilters()">🔄 Сбросить</button>
+    </div>
+</div>
+
+<div class="stats-bar" id="statsBar">
+    <div class="stat-item">
+        <span class="stat-label">📊 Всего работ:</span>
+        <span class="stat-value" id="totalCount">0</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">✅ Сдано:</span>
+        <span class="stat-value" id="submittedCount">0</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">⏳ На проверке:</span>
+        <span class="stat-value" id="pendingCount">0</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">❌ Не сдано:</span>
+        <span class="stat-value" id="notSubmittedCount">0</span>
+    </div>
+</div>
+
+<div id="labsContainer">
+    {% for discipline_name, labs in disciplines_by_lab.items() %}
+        {% for lab in labs %}
+        <div class="lab-card" 
+             data-discipline="{{ discipline_name }}"
+             data-status="{% if lab.submitted %}{% if lab.my_score is not none %}submitted{% else %}pending{% endif %}{% else %}not_submitted{% endif %}"
+             data-title="{{ lab.title|lower }}">
+            <div class="lab-title">
+                <span>📚 [{{ discipline_name }}] {{ lab.title }}</span>
+                <span>
+                    {% if lab.submitted %}
+                        {% if lab.my_score is not none %}
+                            <span class="lab-status status-success">✅ {{ lab.my_score }}/{{ lab.max_score }}</span>
+                        {% else %}
+                            <span class="lab-status status-pending">⏳ Ожидает проверки</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="lab-status status-failed">❌ Не сдана</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="lab-info">
+                <div>📅 Дедлайн: {{ lab.deadline or 'Не указан' }}</div>
+                <div>🎯 Макс. балл: {{ lab.max_score }}</div>
+                <div>👨‍🏫 Автор: <span class="author-badge">{{ lab.author_name or 'Неизвестен' }}</span></div>
+                {% if lab.file_path %}
+                <div>📎 <a href="{{ url_for('uploaded_file', filename=lab.file_path.split('/')[-1].split('\\')[-1]) }}" target="_blank">Скачать задание</a></div>
+                {% else %}📎 Нет файла{% endif %}
+            </div>
+            {% if lab.feedback %}
+            <div class="feedback-text">
+                <strong>📝 Отзыв преподавателя:</strong><br>
+                {{ lab.feedback }}
+                <div class="checker-info">
+                    {% if lab.checked_by %}
+                    <span>👨‍🏫 Проверил: <strong>{{ lab.checked_by }}</strong></span>
+                    {% endif %}
+                    {% if lab.checked_at %}
+                    <span>📅 Дата проверки: {{ lab.checked_at[:19] if lab.checked_at else 'Не указана' }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            <div style="margin-top: 15px;">
+                {% if not lab.submitted %}
+                    <a href="{{ url_for('student_submit', lab_id=lab.id) }}" class="button button-small">📤 Сдать работу</a>
+                {% elif lab.my_score is none %}
+                    <span class="lab-status status-pending">⏳ Работа на проверке</span>
+                {% else %}
+                    {% if lab.allow_resubmit == 1 %}
+                        <a href="{{ url_for('student_submit', lab_id=lab.id) }}" class="button button-small">✏️ Сдать исправленную</a>
+                    {% else %}
+                        <span class="lab-status status-failed">❌ Исправление запрещено</span>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% endfor %}
+</div>
+<div id="noResultsMsg" class="no-results" style="display: none;">🔍 Ничего не найдено</div>
+
+{% else %}
+<div class="card">
+    <p>📭 Пока нет лабораторных работ для вашей группы</p>
+</div>
+{% endif %}
+
+<script>
+    function filterLabs() {
+        const searchText = document.getElementById('searchInput').value.toLowerCase();
+        const disciplineFilter = document.getElementById('disciplineFilter').value;
+        const statusFilter = document.getElementById('statusFilter').value;
+        
+        let visibleCount = 0;
+        let submittedCount = 0;
+        let pendingCount = 0;
+        let notSubmittedCount = 0;
+        
+        document.querySelectorAll('.lab-card').forEach(card => {
+            const title = card.getAttribute('data-title') || '';
+            const discipline = card.getAttribute('data-discipline') || '';
+            const status = card.getAttribute('data-status') || '';
+            
+            let show = true;
+            if (searchText && !title.includes(searchText)) show = false;
+            if (disciplineFilter && discipline !== disciplineFilter) show = false;
+            if (statusFilter && status !== statusFilter) show = false;
+            
+            card.style.display = show ? 'block' : 'none';
+            if (show) {
+                visibleCount++;
+                if (status === 'submitted') submittedCount++;
+                else if (status === 'pending') pendingCount++;
+                else if (status === 'not_submitted') notSubmittedCount++;
+            }
+        });
+        
+        document.getElementById('totalCount').textContent = visibleCount;
+        document.getElementById('submittedCount').textContent = submittedCount;
+        document.getElementById('pendingCount').textContent = pendingCount;
+        document.getElementById('notSubmittedCount').textContent = notSubmittedCount;
+        
+        const noResults = document.getElementById('noResultsMsg');
+        noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+    
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('disciplineFilter').value = '';
+        document.getElementById('statusFilter').value = '';
+        filterLabs();
+    }
+    
+    filterLabs();
+</script>
+{% endblock %}

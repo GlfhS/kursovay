@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📚 {{ discipline.name }} — {{ group.name }}</h2>
+
+<div class="nav-links">
+    <a href="{{ url_for('teacher_dashboard') }}">🏠 Главная</a>
+    <a href="{{ url_for('create_lab', group_id=group_id, discipline_id=discipline_id) }}" class="button">➕ Создать лабораторную</a>
+</div>
+
+<style>
+    .lab-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-left: 4px solid #667eea;
+        transition: 0.2s;
+    }
+    .lab-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .lab-title {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .lab-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        margin: 12px 0;
+        font-size: 14px;
+        color: #555;
+    }
+    .author-badge {
+        background: #667eea;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+    }
+    .button-edit {
+        background: #f39c12;
+    }
+    .button-edit:hover {
+        background: #e67e22;
+    }
+    .button-delete {
+        background: #e74c3c;
+    }
+    .button-delete:hover {
+        background: #c0392b;
+    }
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+    .search-section {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .search-box {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .search-input {
+        flex: 2;
+        min-width: 250px;
+        padding: 12px 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+    .reset-btn {
+        background: #95a5a6;
+    }
+    .reset-btn:hover {
+        background: #7f8c8d;
+    }
+    .no-results {
+        text-align: center;
+        padding: 50px;
+        color: #7f8c8d;
+        font-size: 18px;
+    }
+</style>
+
+<div class="search-section">
+    <div class="search-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по названию..." onkeyup="filterLabs()">
+        <button class="button reset-btn" onclick="resetFilters()">🔄 Сбросить</button>
+    </div>
+</div>
+
+<div id="labsContainer">
+    {% if lab_works %}
+        {% for lab in lab_works %}
+        <div class="lab-card" data-title="{{ lab.title|lower }}">
+            <div class="lab-title">
+                <span>📄 {{ lab.title }}</span>
+                <span class="author-badge">👨‍🏫 Автор: {{ lab.author_name or 'Неизвестен' }}</span>
+            </div>
+            <div class="lab-info">
+                <div>📅 Дедлайн: {{ lab.deadline or 'Не указан' }}</div>
+                <div>🎯 Макс. балл: {{ lab.max_score }}</div>
+                <div>🔄 {% if lab.allow_resubmit %}✅ Пересдача разрешена{% else %}❌ Пересдача запрещена{% endif %}</div>
+                {% if lab.file_path %}
+                <div>📎 <a href="{{ url_for('uploaded_file', filename=lab.file_path.split('/')[-1].split('\\')[-1]) }}" target="_blank">Скачать задание</a></div>
+                {% endif %}
+            </div>
+            <div class="action-buttons">
+                <a href="{{ url_for('teacher_check_lab', lab_id=lab.id) }}" class="button">✅ Проверить работы</a>
+                <a href="{{ url_for('edit_lab', lab_id=lab.id, group_id=group_id, discipline_id=discipline_id) }}" class="button button-edit">✏️ Редактировать</a>
+                <a href="{{ url_for('delete_lab', lab_id=lab.id, group_id=group_id, discipline_id=discipline_id) }}" class="button button-delete" onclick="return confirm('Удалить лабораторную работу? Все сданные работы студентов будут удалены!')">🗑 Удалить</a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="card">📭 Пока нет лабораторных работ</div>
+    {% endif %}
+</div>
+<div id="noResultsMsg" class="no-results" style="display: none;">🔍 Ничего не найдено</div>
+
+<script>
+    function filterLabs() {
+        const searchText = document.getElementById('searchInput').value.toLowerCase();
+        let visibleCount = 0;
+        
+        document.querySelectorAll('.lab-card').forEach(card => {
+            const title = card.getAttribute('data-title') || '';
+            const show = !searchText || title.includes(searchText);
+            card.style.display = show ? 'block' : 'none';
+            if (show) visibleCount++;
+        });
+        
+        const noResults = document.getElementById('noResultsMsg');
+        if (noResults) noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+    
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        filterLabs();
+    }
+    
+    filterLabs();
+</script>
+{% endblock %}

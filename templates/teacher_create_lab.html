@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>➕ Создание лабораторной работы</h2>
+
+<div class="nav-links">
+    <a href="{{ url_for('teacher_dashboard') }}">🏠 Главная</a>
+</div>
+
+<div class="card">
+    <form method="POST" enctype="multipart/form-data">
+        <label>Название:</label>
+        <input type="text" name="title" required>
+        
+        <label>Описание:</label>
+        <textarea name="description" rows="5" placeholder="Опишите задание..."></textarea>
+        
+        <label>Дедлайн:</label>
+        <input type="date" name="deadline">
+        
+        <label>Максимальный балл:</label>
+        <input type="number" name="max_score" value="10" required>
+        
+        <label>Файл с заданием (необязательно):</label>
+        <input type="file" name="file">
+        
+        <label style="margin-top: 15px;">
+            <input type="checkbox" name="allow_resubmit" checked>
+            ✅ Разрешить студентам пересдавать работу после проверки
+        </label>
+        <p style="font-size: 12px; color: gray;">Если отключить — студент не сможет отправить работу повторно после того, как вы поставите оценку</p>
+        
+        <div style="margin-top: 20px;">
+            <button type="submit" class="button">Создать</button>
+            <a href="{{ url_for('teacher_labs', group_id=group_id, discipline_id=discipline_id) }}" class="button">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 0 auto;">
+    <h2>🔐 Вход в систему</h2>
+    <form method="POST">
+        <label>👤 Логин:</label>
+        <input type="text" name="username" placeholder="Введите ваш логин" required>
+        
+        <label>🔑 Пароль:</label>
+        <input type="password" name="password" placeholder="Введите пароль" required>
+        
+        <button type="submit" class="button" style="width: 100%;">Войти</button>
+    </form>
+    
+    <div style="margin-top: 30px; padding: 15px; background: #ecf0f1; border-radius: 8px; text-align: center;">
+        <p style="margin: 0; color: #2c3e50;">
+            📞 Для восстановления логина или пароля обратитесь в деканат вашего факультета
+        </p>
+    </div>
+</div>
+{% endblock %}

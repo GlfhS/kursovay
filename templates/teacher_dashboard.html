@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>👨‍🏫 Панель преподавателя</h2>
+<p>Здравствуйте, {{ current_user.full_name }}!</p>
+
+<div class="nav-links">
+    <a href="{{ url_for('teacher_dashboard') }}">🏠 Главная</a>
+</div>
+
+{% if assignments %}
+<div class="search-section">
+    <div class="search-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по дисциплине или группе..." onkeyup="filterItems()">
+        <button class="button reset-btn" onclick="resetFilters()">🔄 Сбросить</button>
+    </div>
+</div>
+
+<div class="stats-bar">
+    <div class="stat-item">
+        <span class="stat-label">📊 Всего назначений:</span>
+        <span class="stat-value" id="totalCount">0</span>
+    </div>
+</div>
+
+<div id="assignmentsContainer">
+    {% for a in assignments %}
+    <div class="lab-card" data-search="{{ a.discipline_name|lower }} {{ a.group_name|lower }}">
+        <div class="lab-title">
+            <span>📖 {{ a.discipline_name }}</span>
+            <span class="status-success">{{ a.group_name }}</span>
+        </div>
+        <div class="lab-info">
+            <div>👥 Группа: <strong>{{ a.group_name }}</strong></div>
+        </div>
+        <a href="{{ url_for('teacher_labs', group_id=a.group_id, discipline_id=a.discipline_id) }}" class="button">📋 Перейти к лабораторным</a>
+    </div>
+    {% endfor %}
+</div>
+<div id="noResultsMsg" class="no-results" style="display: none;">🔍 Ничего не найдено</div>
+
+{% else %}
+<div class="card">
+    <p>❌ Вам пока не назначены группы и дисциплины.</p>
+    <p>Обратитесь к администратору.</p>
+</div>
+{% endif %}
+
+<script>
+    function filterItems() {
+        const searchText = document.getElementById('searchInput').value.toLowerCase();
+        let visibleCount = 0;
+        
+        document.querySelectorAll('.lab-card').forEach(card => {
+            const searchData = card.getAttribute('data-search') || '';
+            const show = !searchText || searchData.includes(searchText);
+            card.style.display = show ? 'block' : 'none';
+            if (show) visibleCount++;
+        });
+        
+        document.getElementById('totalCount').textContent = visibleCount;
+        const noResults = document.getElementById('noResultsMsg');
+        noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+    
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        filterItems();
+    }
+    
+    filterItems();
+</script>
+{% endblock %}

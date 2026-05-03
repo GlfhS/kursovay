@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📁 Управление группами</h2>
+
+<div class="card">
+    <h3>➕ Добавить группу</h3>
+    <form method="POST">
+        <input type="text" name="name" placeholder="Название группы (например, ИВТ-31)" required>
+        <button type="submit" class="button">Добавить</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>📋 Список групп</h3>
+    <div class="search-box" style="margin-bottom: 15px;">
+        <input type="text" id="groupSearch" class="search-input" placeholder="🔍 Поиск группы..." onkeyup="filterGroups()">
+    </div>
+    <div class="table-container">
+        <table id="groupsTable">
+            <thead>
+                <tr><th>ID</th><th>Название</th><th>Кол-во студентов</th><th>Действия</th></tr>
+            </thead>
+            <tbody>
+                {% for g in groups %}
+                <tr data-name="{{ g.name|lower }}">
+                    <td>{{ g.id }}</td>
+                    <td>{{ g.name }}</td>
+                    <td>{{ g.student_count or 0 }}</td>
+                    <td><a href="{{ url_for('delete_group', group_id=g.id) }}" class="button button-danger button-small" onclick="return confirm('Удалить группу? Все студенты останутся без группы!')">🗑 Удалить</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">Нет групп</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<p><a href="{{ url_for('admin_dashboard') }}" class="button">← Назад</a></p>
+
+<script>
+    function filterGroups() {
+        const searchText = document.getElementById('groupSearch').value.toLowerCase();
+        const rows = document.querySelectorAll('#groupsTable tbody tr');
+        rows.forEach(row => {
+            const name = row.getAttribute('data-name') || '';
+            row.style.display = name.includes(searchText) ? '' : 'none';
+        });
+    }
+</script>
+{% endblock %}

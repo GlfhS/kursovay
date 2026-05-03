@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>✏️ Оценка работы</h2>
+
+<div class="nav-links">
+    <a href="{{ url_for('teacher_dashboard') }}">🏠 Главная</a>
+    <a href="{{ url_for('teacher_check_lab', lab_id=submission.lab_work_id) }}">← Назад к проверке</a>
+</div>
+
+<style>
+    .info-block {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    .info-row {
+        padding: 10px 0;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    .warning-box {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 8px;
+    }
+    .score-input {
+        width: 120px;
+        font-size: 18px;
+        padding: 8px;
+    }
+    textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 14px;
+    }
+</style>
+
+<div class="card">
+    <h3>📋 Информация о работе</h3>
+    <div class="info-block">
+        <div class="info-row">
+            <strong>👨‍🎓 Студент:</strong> {{ submission.student_name }}
+        </div>
+        <div class="info-row">
+            <strong>📚 Лабораторная работа:</strong> {{ submission.title }}
+        </div>
+        <div class="info-row">
+            <strong>🎯 Максимальный балл:</strong> {{ submission.max_score }}
+        </div>
+        <div class="info-row">
+            <strong>📅 Дата сдачи:</strong> {{ submission.submitted_at[:19] if submission.submitted_at else 'Не указана' }}
+        </div>
+        {% if submission.file_path %}
+        <div class="info-row">
+            <strong>📎 Файл студента:</strong> 
+            <a href="{{ url_for('uploaded_file', filename=submission.file_path.split('/')[-1].split('\\')[-1]) }}" target="_blank" class="button button-small">📥 Скачать файл</a>
+        </div>
+        {% else %}
+        <div class="info-row">
+            <strong>📎 Файл студента:</strong> Нет файла
+        </div>
+        {% endif %}
+    </div>
+    
+    <form method="POST">
+        <label>⭐ Оценка (0-{{ submission.max_score }}):</label>
+        <input type="number" name="score" class="score-input" min="0" max="{{ submission.max_score }}" value="{{ submission.score or '' }}" required>
+        
+        <label style="margin-top: 25px;">📝 Отзыв / Замечания (что нужно исправить):</label>
+        <textarea name="feedback" rows="8" placeholder="Напишите отзыв студенту. Например:&#10;— Нет обработки ошибок&#10;— Добавить комментарии к коду&#10;— Переделать функцию main() согласно заданию&#10;— Хорошая работа, зачтено">{{ submission.feedback or '' }}</textarea>
+        
+        <div class="warning-box">
+            <strong>ℹ️ Информация о пересдаче:</strong><br>
+            {% if submission.allow_resubmit == 1 %}
+                ✅ <strong>Разрешено</strong> — студент сможет отправить исправленную версию после получения оценки
+            {% else %}
+                ❌ <strong>Запрещено</strong> — студент НЕ сможет отправить работу повторно после оценки
+            {% endif %}
+            <p style="font-size: 12px; margin-top: 10px; color: #856404;">(Настройка пересдачи задаётся при создании лабораторной работы)</p>
+        </div>
+        
+        <div style="margin-top: 25px; display: flex; gap: 15px;">
+            <button type="submit" class="button button-success">💾 Сохранить оценку и отзыв</button>
+            <a href="{{ url_for('teacher_check_lab', lab_id=submission.lab_work_id) }}" class="button">❌ Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>👑 Панель администратора</h2>
+
+<div class="nav-links">
+    <a href="{{ url_for('admin_groups') }}">📁 Группы</a>
+    <a href="{{ url_for('admin_disciplines') }}">📖 Дисциплины</a>
+    <a href="{{ url_for('admin_students') }}">👨‍🎓 Студенты</a>
+    <a href="{{ url_for('admin_teachers') }}">👨‍🏫 Преподаватели</a>
+    <a href="{{ url_for('admin_assignments') }}">📋 Назначения</a>
+</div>
+
+<div class="stats-bar">
+    <div class="stat-item">
+        <span class="stat-label">📁 Групп:</span>
+        <span class="stat-value">{{ groups|length }}</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">📖 Дисциплин:</span>
+        <span class="stat-value">{{ disciplines|length }}</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">👨‍🏫 Преподавателей:</span>
+        <span class="stat-value">{{ teachers|length }}</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">👨‍🎓 Студентов:</span>
+        <span class="stat-value">{{ students|length }}</span>
+    </div>
+</div>
+
+<div class="card">
+    <h3>📋 Быстрые действия</h3>
+    <div class="grid-3">
+        <a href="{{ url_for('admin_groups') }}" class="button">➕ Добавить группу</a>
+        <a href="{{ url_for('admin_disciplines') }}" class="button">➕ Добавить дисциплину</a>
+        <a href="{{ url_for('admin_teachers') }}" class="button">➕ Добавить преподавателя</a>
+        <a href="{{ url_for('admin_students') }}" class="button">➕ Добавить студента</a>
+        <a href="{{ url_for('admin_assignments') }}" class="button">📋 Назначить преподавателя</a>
+    </div>
+</div>
+{% endblock %}

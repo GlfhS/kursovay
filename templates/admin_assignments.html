@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📋 Назначение преподавателей</h2>
+
+<div class="card">
+    <h3>➕ Назначить преподавателя</h3>
+    <form method="POST">
+        <div class="search-box" style="margin-bottom: 10px;">
+            <input type="text" id="teacherSearchSelect" class="search-input" placeholder="🔍 Поиск преподавателя..." onkeyup="filterSelectOptions('teacherSelect', 'teacherSearchSelect')">
+        </div>
+        <select name="teacher_id" id="teacherSelect" required size="5" style="height: auto;">
+            <option value="">-- Выберите преподавателя --</option>
+            {% for t in teachers %}
+            <option value="{{ t.id }}" data-search="{{ t.full_name|lower }} {{ t.username|lower }}">👨‍🏫 {{ t.full_name }} ({{ t.username }})</option>
+            {% endfor %}
+        </select>
+        
+        <div class="search-box" style="margin-bottom: 10px; margin-top: 15px;">
+            <input type="text" id="groupSearchSelect" class="search-input" placeholder="🔍 Поиск группы..." onkeyup="filterSelectOptions('groupSelect', 'groupSearchSelect')">
+        </div>
+        <select name="group_id" id="groupSelect" required size="5" style="height: auto;">
+            <option value="">-- Выберите группу --</option>
+            {% for g in groups %}
+            <option value="{{ g.id }}" data-search="{{ g.name|lower }}">📁 {{ g.name }}</option>
+            {% endfor %}
+        </select>
+        
+        <div class="search-box" style="margin-bottom: 10px; margin-top: 15px;">
+            <input type="text" id="discSearchSelect" class="search-input" placeholder="🔍 Поиск дисциплины..." onkeyup="filterSelectOptions('discSelect', 'discSearchSelect')">
+        </div>
+        <select name="discipline_id" id="discSelect" required size="5" style="height: auto;">
+            <option value="">-- Выберите дисциплину --</option>
+            {% for d in disciplines %}
+            <option value="{{ d.id }}" data-search="{{ d.name|lower }}">📖 {{ d.name }}</option>
+            {% endfor %}
+        </select>
+        
+        <button type="submit" class="button" style="margin-top: 15px;">✅ Назначить</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>📋 Текущие назначения</h3>
+    <div class="search-box" style="margin-bottom: 15px;">
+        <input type="text" id="assignmentSearch" class="search-input" placeholder="🔍 Поиск по преподавателю, группе или дисциплине..." onkeyup="filterAssignments()">
+    </div>
+    <div class="table-container">
+        <table id="assignmentsTable">
+            <thead>
+                <tr><th>Преподаватель</th><th>Группа</th><th>Дисциплина</th><th>Действия</th></tr>
+            </thead>
+            <tbody>
+                {% for a in assignments %}
+                <tr data-search="{{ a.teacher_name|lower }} {{ a.group_name|lower }} {{ a.discipline_name|lower }}">
+                    <td>{{ a.teacher_name }}</td>
+                    <td>{{ a.group_name }}</td>
+                    <td>{{ a.discipline_name }}</td>
+                    <td><a href="{{ url_for('delete_assignment', assig_id=a.id) }}" class="button button-danger button-small" onclick="return confirm('Удалить назначение?')">🗑 Удалить</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">Нет назначений</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<p><a href="{{ url_for('admin_dashboard') }}" class="button">← Назад</a></p>
+
+<script>
+    function filterSelectOptions(selectId, searchId) {
+        const searchText = document.getElementById(searchId).value.toLowerCase();
+        const select = document.getElementById(selectId);
+        const options = select.options;
+        
+        for (let i = 0; i < options.length; i++) {
+            const searchData = options[i].getAttribute('data-search') || '';
+            if (searchText === '' || searchData.includes(searchText)) {
+                options[i].style.display = '';
+            } else {
+                options[i].style.display = 'none';
+            }
+        }
+    }
+    
+    function filterAssignments() {
+        const searchText = document.getElementById('assignmentSearch').value.toLowerCase();
+        const rows = document.querySelectorAll('#assignmentsTable tbody tr');
+        rows.forEach(row => {
+            const searchData = row.getAttribute('data-search') || '';
+            row.style.display = searchData.includes(searchText) ? '' : 'none';
+        });
+    }
+</script>
+{% endblock %}

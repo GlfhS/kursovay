@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="text-align: center; padding: 50px;">
+    <h2>Добро пожаловать в систему сдачи лабораторных работ</h2>
+    <p style="margin: 20px 0;">Войдите в систему, чтобы продолжить</p>
+    <a href="{{ url_for('login') }}" class="button">🔐 Войти</a>
+</div>
+{% endblock %}

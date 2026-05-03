@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📤 Сдача лабораторной работы</h2>
+
+<div class="nav-links">
+    <a href="{{ url_for('student_dashboard') }}">🏠 Главная</a>
+</div>
+
+<div class="card">
+    <h3>{{ lab.title }}</h3>
+    <p><strong>Описание:</strong> {{ lab.description or 'Нет описания' }}</p>
+    <p><strong>Дедлайн:</strong> {{ lab.deadline or 'Не указан' }}</p>
+    <p><strong>Максимальный балл:</strong> {{ lab.max_score }}</p>
+    
+    {% if lab.file_path %}
+    <p><strong>Файл задания:</strong> <a href="{{ url_for('uploaded_file', filename=lab.file_path.split('/')[-1]) }}" target="_blank">📎 Скачать задание</a></p>
+    {% endif %}
+    
+    {% if existing and existing['score'] is not none %}
+        {% if lab.allow_resubmit == 1 %}
+            <div class="alert alert-info">⚠️ Вы уже получили оценку. Вы можете сдать исправленную версию.</div>
+        {% else %}
+            <div class="alert alert-warning">❌ Преподаватель запретил повторную сдачу.</div>
+        {% endif %}
+    {% endif %}
+    
+    <form method="POST" enctype="multipart/form-data">
+        <label>📎 Прикрепить файл с решением:</label>
+        <input type="file" name="file" required>
+        
+        <div style="margin-top: 20px;">
+            <button type="submit" class="button button-success">📤 Отправить на проверку</button>
+            <a href="{{ url_for('student_dashboard') }}" class="button">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

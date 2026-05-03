@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📖 Управление дисциплинами</h2>
+
+<div class="card">
+    <h3>➕ Добавить дисциплину</h3>
+    <form method="POST">
+        <input type="text" name="name" placeholder="Название дисциплины (например, ООП)" required>
+        <button type="submit" class="button">Добавить</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>📋 Список дисциплин</h3>
+    <div class="search-box" style="margin-bottom: 15px;">
+        <input type="text" id="discSearch" class="search-input" placeholder="🔍 Поиск дисциплины..." onkeyup="filterDisciplines()">
+    </div>
+    <div class="table-container">
+        <table id="disciplinesTable">
+            <thead>
+                <tr><th>ID</th><th>Название</th><th>Действия</th></tr>
+            </thead>
+            <tbody>
+                {% for d in disciplines %}
+                <tr data-name="{{ d.name|lower }}">
+                    <td>{{ d.id }}</td>
+                    <td>{{ d.name }}</td>
+                    <td><a href="{{ url_for('delete_discipline', disc_id=d.id) }}" class="button button-danger button-small" onclick="return confirm('Удалить дисциплину? Все лабораторные по ней удалятся!')">🗑 Удалить</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3">Нет дисциплин</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<p><a href="{{ url_for('admin_dashboard') }}" class="button">← Назад</a></p>
+
+<script>
+    function filterDisciplines() {
+        const searchText = document.getElementById('discSearch').value.toLowerCase();
+        const rows = document.querySelectorAll('#disciplinesTable tbody tr');
+        rows.forEach(row => {
+            const name = row.getAttribute('data-name') || '';
+            row.style.display = name.includes(searchText) ? '' : 'none';
+        });
+    }
+</script>
+{% endblock %}
